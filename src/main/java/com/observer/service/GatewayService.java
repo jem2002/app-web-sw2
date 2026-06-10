@@ -44,6 +44,11 @@ public class GatewayService {
         return safeGet(path, queryParams, List.class, Collections.emptyList());
     }
 
+    public List<Map<String, Object>> getConnections(int serverId, Map<String, String> queryParams) {
+        String path = "/server/" + serverId + "/api/users/connections";
+        return safeGet(path, queryParams, List.class, Collections.emptyList());
+    }
+
 
     public List<Map<String, Object>> getMessages(int serverId, Map<String, String> queryParams) {
         String path = "/server/" + serverId + "/api/messages";

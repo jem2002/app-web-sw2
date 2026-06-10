@@ -277,11 +277,11 @@
                                class="btn-action btn-usuarios">
                                 <i class="bi bi-people-fill"></i> Usuarios
                             </a>
-                            <a th:href="@{/nodos/{id}/mensajes(id=${nodo.info.nodeId})}"
+                            <a th:href="@{/tabla-mensajes(serverId=${stat.index + 1})}"
                                class="btn-action btn-mensajes">
                                 <i class="bi bi-chat-dots-fill"></i> Mensajes
                             </a>
-                            <a th:href="@{/nodos/{id}/documentos(id=${nodo.info.nodeId})}"
+                            <a th:href="@{/tabla-documentos(serverId=${stat.index + 1})}"
                                class="btn-action btn-documentos">
                                 <i class="bi bi-file-earmark-text-fill"></i> Documentos
                             </a>

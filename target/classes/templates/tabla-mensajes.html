@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensajes - Nodo</title>
+
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body { background-color:#f3f4f6; font-family:system-ui,-apple-system,sans-serif; }
+
+        .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.75rem; padding-bottom:1rem; border-bottom:1px solid #e5e7eb; }
+        .topbar-left { display:flex; align-items:center; gap:12px; }
+        .topbar-title { font-size:1.15rem; font-weight:600; color:#111827; margin:0; }
+        .node-pill { display:inline-flex; align-items:center; gap:6px; background:#f5f3ff; color:#7c3aed; font-size:0.75rem; font-weight:600; padding:4px 12px; border-radius:999px; border:1px solid #ddd6fe; }
+        .btn-back { display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; color:#6b7280; background:#ffffff; border:1px solid #d1d5db; padding:6px 14px; border-radius:8px; text-decoration:none; }
+        .btn-back:hover { background:#f9fafb; color:#374151; }
+
+        /* ── Filter card ── */
+        .filter-card { background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; padding:18px 20px; margin-bottom:1.25rem; }
+        .filter-title { font-size:0.65rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:#9ca3af; margin-bottom:14px; }
+        .filter-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:10px; align-items:end; }
+        .filter-group { display:flex; flex-direction:column; gap:5px; }
+        .filter-group label { font-size:0.75rem; font-weight:600; color:#374151; }
+        .filter-input { border:1px solid #d1d5db; border-radius:8px; padding:7px 11px; font-size:0.82rem; color:#111827; background:#f9fafb; outline:none; transition:border-color 0.15s; width:100%; }
+        .filter-input:focus { border-color:#7c3aed; background:#ffffff; box-shadow:0 0 0 3px rgba(124,58,237,0.1); }
+        .filter-select { border:1px solid #d1d5db; border-radius:8px; padding:7px 11px; font-size:0.82rem; color:#111827; background:#f9fafb; outline:none; width:100%; cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:28px; }
+        .filter-select:focus { border-color:#7c3aed; background-color:#ffffff; box-shadow:0 0 0 3px rgba(124,58,237,0.1); }
+
+        .filter-actions { display:flex; gap:8px; align-items:flex-end; padding-top:19px; }
+        .btn-search { display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; color:#ffffff; background:#7c3aed; border:none; padding:8px 18px; border-radius:8px; cursor:pointer; height:36px; transition:background 0.15s; white-space:nowrap; }
+        .btn-search:hover { background:#6d28d9; }
+        .btn-clear { display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; color:#6b7280; background:#ffffff; border:1px solid #d1d5db; padding:7px 14px; border-radius:8px; text-decoration:none; height:36px; white-space:nowrap; }
+        .btn-clear:hover { background:#f9fafb; color:#374151; }
+
+        /* Sort row */
+        .sort-row { display:flex; gap:8px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid #f3f4f6; flex-wrap:wrap; }
+        .sort-label { font-size:0.72rem; font-weight:600; color:#9ca3af; white-space:nowrap; }
+        .sort-btn { display:inline-flex; align-items:center; gap:4px; font-size:0.72rem; font-weight:600; padding:4px 10px; border-radius:6px; border:1px solid #e5e7eb; background:#f9fafb; color:#374151; text-decoration:none; transition:all 0.1s; }
+        .sort-btn:hover { border-color:#d1d5db; background:#f3f4f6; color:#111827; }
+        .sort-btn.active { background:#f5f3ff; border-color:#ddd6fe; color:#7c3aed; }
+
+        /* Active filter tags */
+        .active-filters { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+        .filter-tag { display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; font-weight:600; background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; padding:3px 10px; border-radius:999px; }
+        .filter-tag-neutral { background:#f9fafb; color:#374151; border-color:#e5e7eb; }
+
+        /* ── Table ── */
+        .table-card { background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; overflow:hidden; }
+        .table-card-header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid #f3f4f6; }
+        .table-card-title { font-size:0.9rem; font-weight:600; color:#111827; }
+        .results-badge { font-size:0.72rem; font-weight:600; color:#7c3aed; background:#f5f3ff; border:1px solid #ddd6fe; padding:3px 10px; border-radius:999px; }
+
+        .data-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+        .data-table thead tr { background:#f9fafb; border-bottom:1px solid #e5e7eb; }
+        .data-table thead th { padding:11px 16px; font-size:0.7rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#6b7280; text-align:left; white-space:nowrap; }
+        .data-table tbody tr { border-bottom:1px solid #f3f4f6; transition:background 0.1s; }
+        .data-table tbody tr:last-child { border-bottom:none; }
+        .data-table tbody tr:hover { background:#faf5ff; }
+        .data-table tbody td { padding:12px 16px; color:#374151; vertical-align:middle; }
+
+        /* Content preview cell */
+        .content-preview { max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#111827; font-weight:500; }
+
+        /* Type badge */
+        .type-badge { display:inline-block; font-size:0.68rem; font-weight:700; text-transform:uppercase; padding:2px 7px; border-radius:5px; letter-spacing:0.04em; }
+        .type-text      { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+        .type-image     { background:#fff7ed; color:#d97706; border:1px solid #fde68a; }
+        .type-video     { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }
+        .type-audio     { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+        .type-file      { background:#f5f3ff; color:#7c3aed; border:1px solid #ddd6fe; }
+        .type-default   { background:#f9fafb; color:#6b7280; border:1px solid #e5e7eb; }
+
+        /* Owner / Target */
+        .td-person { display:flex; align-items:center; gap:7px; }
+        .avatar { width:26px; height:26px; border-radius:50%; background:#f5f3ff; border:1px solid #ddd6fe; display:flex; align-items:center; justify-content:center; font-size:0.62rem; font-weight:700; color:#7c3aed; flex-shrink:0; text-transform:uppercase; }
+        .avatar-target { background:#fef2f2; border-color:#fecaca; color:#dc2626; }
+        .person-text { font-weight:500; color:#374151; }
+
+        .date-text { color:#6b7280; font-size:0.78rem; white-space:nowrap; }
+        .row-num { color:#d1d5db; font-size:0.75rem; font-weight:600; text-align:center; }
+
+        .alert-error { display:flex; align-items:flex-start; gap:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:14px 16px; margin-bottom:1rem; font-size:0.82rem; color:#991b1b; }
+
+        .empty-state { padding:4rem 2rem; text-align:center; }
+        .empty-icon { font-size:2.5rem; color:#e5e7eb; margin-bottom:10px; }
+        .empty-title { font-size:0.9rem; font-weight:600; color:#374151; margin-bottom:4px; }
+        .empty-sub { font-size:0.78rem; color:#9ca3af; }
+    </style>
+</head>
+<body class="p-4">
+<div class="container-fluid">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <a th:href="@{/}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <h2 class="topbar-title">Mensajes</h2>
+            <div class="node-pill" th:if="${serverId != null}">
+                <i class="bi bi-hdd-network"></i>
+                Servidor <span th:text="${serverId}">1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert offline -->
+    <div class="alert-error"
+         th:if="${nodeWrapper != null and nodeWrapper['status'] == null and nodeWrapper['messages'] != null}">
+        <i class="bi bi-exclamation-triangle-fill" style="font-size:1rem;flex-shrink:0;margin-top:1px"></i>
+        Servicio interrumpido. El Nodo está fuera de línea.
+    </div>
+
+    <!-- Filtros -->
+    <div class="filter-card">
+        <div class="filter-title"><i class="bi bi-funnel"></i> Filtros</div>
+        <form th:action="@{/tabla-mensajes}" method="get">
+            <input type="hidden" name="serverId" th:value="${serverId}">
+
+            <div class="filter-grid">
+
+                <!-- Owner -->
+                <div class="filter-group">
+                    <label for="owner">Remitente</label>
+                    <input type="text" id="owner" name="owner" class="filter-input"
+                           placeholder="Todos" th:value="${owner}">
+                </div>
+
+                <!-- Target -->
+                <div class="filter-group">
+                    <label for="target">Destinatario</label>
+                    <input type="text" id="target" name="target" class="filter-input"
+                           placeholder="Todos" th:value="${target}">
+                </div>
+
+                <!-- Type -->
+                <div class="filter-group">
+                    <label for="type">Tipo</label>
+                    <select id="type" name="type" class="filter-select">
+                        <option value=""     th:selected="${type == null or type == ''}">Todos</option>
+                        <option value="public"  th:selected="${type == 'public'}">Públicos</option>
+                        <option value="private" th:selected="${type == 'private'}">Privados</option>
+                    </select>
+                </div>
+
+                <!-- Keyword -->
+                <div class="filter-group">
+                    <label for="keyword">Palabra clave</label>
+                    <input type="text" id="keyword" name="keyword" class="filter-input"
+                           placeholder="Buscar en contenido..." th:value="${keyword}">
+                </div>
+
+                <!-- Desde -->
+                <div class="filter-group">
+                    <label for="fromDate">Desde</label>
+                    <input type="date" id="fromDate" name="fromDate" class="filter-input"
+                           th:value="${fromDate}">
+                </div>
+
+                <!-- Hasta -->
+                <div class="filter-group">
+                    <label for="toDate">Hasta</label>
+                    <input type="date" id="toDate" name="toDate" class="filter-input"
+                           th:value="${toDate}">
+                </div>
+
+                <!-- Acciones -->
+                <div class="filter-actions">
+                    <button type="submit" class="btn-search">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <a th:href="@{/tabla-mensajes(serverId=${serverId})}" class="btn-clear">
+                        <i class="bi bi-x-circle"></i> Limpiar
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Ordenamiento -->
+            <div class="sort-row">
+                <span class="sort-label">Ordenar por:</span>
+
+                <a th:with="nd=${sortBy == 'owner' and sortDir == 'asc'} ? 'desc' : 'asc'"
+                   th:href="@{/tabla-mensajes(serverId=${serverId},owner=${owner},target=${target},type=${type},keyword=${keyword},fromDate=${fromDate},toDate=${toDate},sortBy='owner',sortDir=${nd})}"
+                   th:classappend="${sortBy == 'owner'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-person"></i> Remitente
+                    <i th:if="${sortBy == 'owner' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'owner' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+
+                <a th:with="nd=${sortBy == 'target' and sortDir == 'asc'} ? 'desc' : 'asc'"
+                   th:href="@{/tabla-mensajes(serverId=${serverId},owner=${owner},target=${target},type=${type},keyword=${keyword},fromDate=${fromDate},toDate=${toDate},sortBy='target',sortDir=${nd})}"
+                   th:classappend="${sortBy == 'target'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-person-check"></i> Destinatario
+                    <i th:if="${sortBy == 'target' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'target' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+
+                <a th:with="nd=${sortBy == 'createdAt' and sortDir == 'asc'} ? 'desc' : 'asc'"
+                   th:href="@{/tabla-mensajes(serverId=${serverId},owner=${owner},target=${target},type=${type},keyword=${keyword},fromDate=${fromDate},toDate=${toDate},sortBy='createdAt',sortDir=${nd})}"
+                   th:classappend="${sortBy == 'createdAt'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-calendar3"></i> Fecha
+                    <i th:if="${sortBy == 'createdAt' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'createdAt' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+
+                <a th:with="nd=${sortBy == 'type' and sortDir == 'asc'} ? 'desc' : 'asc'"
+                   th:href="@{/tabla-mensajes(serverId=${serverId},owner=${owner},target=${target},type=${type},keyword=${keyword},fromDate=${fromDate},toDate=${toDate},sortBy='type',sortDir=${nd})}"
+                   th:classappend="${sortBy == 'type'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-chat-square-text"></i> Tipo
+                    <i th:if="${sortBy == 'type' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'type' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+            </div>
+
+            <!-- Tags filtros activos -->
+            <div class="active-filters"
+                 th:if="${(owner != null and !#strings.isEmpty(owner))
+                       or (target != null and !#strings.isEmpty(target))
+                       or (type != null and !#strings.isEmpty(type))
+                       or (keyword != null and !#strings.isEmpty(keyword))
+                       or (fromDate != null and !#strings.isEmpty(fromDate))
+                       or (toDate != null and !#strings.isEmpty(toDate))}">
+                <span class="filter-tag filter-tag-neutral">Filtros activos:</span>
+                <span class="filter-tag" th:if="${owner != null and !#strings.isEmpty(owner)}">
+                    <i class="bi bi-person"></i> <span th:text="${owner}"></span>
+                </span>
+                <span class="filter-tag" th:if="${target != null and !#strings.isEmpty(target)}">
+                    <i class="bi bi-person-check"></i> <span th:text="${target}"></span>
+                </span>
+                <span class="filter-tag" th:if="${type != null and !#strings.isEmpty(type)}">
+                    <i class="bi bi-chat-square-text"></i> <span th:text="${type}"></span>
+                </span>
+                <span class="filter-tag" th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+                    <i class="bi bi-search"></i> <span th:text="${keyword}"></span>
+                </span>
+                <span class="filter-tag" th:if="${fromDate != null and !#strings.isEmpty(fromDate)}">
+                    <i class="bi bi-calendar-event"></i> Desde: <span th:text="${fromDate}"></span>
+                </span>
+                <span class="filter-tag" th:if="${toDate != null and !#strings.isEmpty(toDate)}">
+                    <i class="bi bi-calendar-event"></i> Hasta: <span th:text="${toDate}"></span>
+                </span>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <span class="table-card-title">Resultados</span>
+            <span class="results-badge"
+                  th:if="${messages != null and !#lists.isEmpty(messages) and messages[0]['status'] != 'OFFLINE'}">
+                <i class="bi bi-chat-left-text"></i>
+                <span th:text="${#lists.size(messages)} + ' mensaje(s)'">0 mensaje(s)</span>
+            </span>
+        </div>
+
+        <!-- Con datos -->
+        <table class="data-table"
+               th:if="${messages != null and !#lists.isEmpty(messages) and messages[0]['status'] != 'OFFLINE'}">
+            <thead>
+            <tr>
+                <th style="width:44px">#</th>
+                <th>Contenido</th>
+                <th>Tipo</th>
+                <th>Remitente</th>
+                <th>Destinatario</th>
+                <th>Fecha</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="msg, stat : ${messages}">
+
+                <!-- # -->
+                <td class="row-num" th:text="${stat.count}">1</td>
+
+                <!-- Contenido -->
+                <td>
+                        <span class="content-preview"
+                              th:text="${msg['content']}"
+                              th:title="${msg['content']}">
+                            Contenido del mensaje...
+                        </span>
+                </td>
+
+                <!-- Tipo badge -->
+                <td>
+                        <span th:with="t=${msg['type'] != null ? #strings.toUpperCase(msg['type']) : ''}"
+                              th:classappend="${t == 'TEXT'}  ? 'type-text'  :
+                                              (${t == 'IMAGE'} ? 'type-image' :
+                                              (${t == 'VIDEO'} ? 'type-video' :
+                                              (${t == 'AUDIO'} ? 'type-audio' :
+                                              (${t == 'FILE'}  ? 'type-file'  : 'type-default'))))"
+                              class="type-badge"
+                              th:text="${msg['type'] != null ? #strings.toUpperCase(msg['type']) : '—'}">
+                            TEXT
+                        </span>
+                </td>
+
+                <!-- Remitente -->
+                <td>
+                    <div class="td-person">
+                        <div class="avatar"
+                             th:text="${msg['owner'] != null and #strings.length(msg['owner']) >= 2}
+                                           ? ${#strings.substring(msg['owner'], 0, 2)} : '?'">OW</div>
+                        <span class="person-text" th:text="${msg['owner']}">owner</span>
+                    </div>
+                </td>
+
+                <!-- Destinatario -->
+                <td>
+                    <div class="td-person">
+                        <div class="avatar avatar-target"
+                             th:text="${msg['target'] != null and #strings.length(msg['target']) >= 2}
+                                           ? ${#strings.substring(msg['target'], 0, 2)} : '?'">TG</div>
+                        <span class="person-text" th:text="${msg['target']}">target</span>
+                    </div>
+                </td>
+
+                <!-- Fecha -->
+                <td class="date-text" th:text="${msg['createdAt']}">2026-01-01</td>
+
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Sin resultados -->
+        <div class="empty-state"
+             th:if="${messages == null or #lists.isEmpty(messages)}">
+            <div class="empty-icon"><i class="bi bi-chat-left-text"></i></div>
+            <div class="empty-title">Sin resultados</div>
+            <div class="empty-sub">No se encontraron mensajes con los filtros aplicados.</div>
+        </div>
+
+    </div>
+</div>
+
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
