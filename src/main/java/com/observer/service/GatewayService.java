@@ -35,24 +35,24 @@ public class GatewayService {
     }
 
     /**
-     * GET /server/{serverId}/api/users/listar-registrados — Registered users
+     * GET /server/{serverId}/api/users — Registered users
      */
     public List<?> getRegisteredUsers(int serverId) {
-        return safeGet("/server/" + serverId + "/api/users/listar-registrados", List.class, Collections.emptyList());
+        return safeGet("/server/" + serverId + "/api/users", List.class, Collections.emptyList());
     }
 
     /**
-     * GET /server/{serverId}/api/users/listar-activos — Active clients
+     * GET /server/{serverId}/api/users?isActive=true — Active clients
      */
     public List<?> getActiveUsers(int serverId) {
-        return safeGet("/server/" + serverId + "/api/users/listar-activos", List.class, Collections.emptyList());
+        return safeGet("/server/" + serverId + "/api/users?isActive=true", List.class, Collections.emptyList());
     }
 
     /**
-     * GET /server/{serverId}/api/messages/listar — Messages
+     * GET /server/{serverId}/api/messages — Messages
      */
     public List<?> getMessages(int serverId) {
-        return safeGet("/server/" + serverId + "/api/messages/listar", List.class, Collections.emptyList());
+        return safeGet("/server/" + serverId + "/api/messages", List.class, Collections.emptyList());
     }
 
     /**

@@ -1,0 +1,5 @@
+com\observer\config\WebClientConfig.class
+com\observer\controller\DashboardController.class
+com\observer\AppWebApplication.class
+com\observer\service\GatewayService.class
+com\observer\controller\DashboardApiController.class
