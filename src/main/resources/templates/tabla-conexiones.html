@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conexiones - Nodo</title>
+
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body { background-color:#f3f4f6; font-family:system-ui,-apple-system,sans-serif; }
+
+        .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.75rem; padding-bottom:1rem; border-bottom:1px solid #e5e7eb; }
+        .topbar-left { display:flex; align-items:center; gap:12px; }
+        .topbar-title { font-size:1.15rem; font-weight:600; color:#111827; margin:0; }
+        .node-pill { display:inline-flex; align-items:center; gap:6px; background:#f5f3ff; color:#7c3aed; font-size:0.75rem; font-weight:600; padding:4px 12px; border-radius:999px; border:1px solid #ddd6fe; }
+        .btn-back { display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; color:#6b7280; background:#ffffff; border:1px solid #d1d5db; padding:6px 14px; border-radius:8px; text-decoration:none; }
+        .btn-back:hover { background:#f9fafb; color:#374151; }
+
+        /* ── Filter card ── */
+        .filter-card { background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; padding:18px 20px; margin-bottom:1.25rem; }
+        .filter-title { font-size:0.65rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:#9ca3af; margin-bottom:14px; }
+        .filter-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:10px; align-items:end; }
+        .filter-group { display:flex; flex-direction:column; gap:5px; }
+        .filter-group label { font-size:0.75rem; font-weight:600; color:#374151; }
+        .filter-input { border:1px solid #d1d5db; border-radius:8px; padding:7px 11px; font-size:0.82rem; color:#111827; background:#f9fafb; outline:none; transition:border-color 0.15s; width:100%; }
+        .filter-input:focus { border-color:#7c3aed; background:#ffffff; box-shadow:0 0 0 3px rgba(124,58,237,0.1); }
+        .filter-select { border:1px solid #d1d5db; border-radius:8px; padding:7px 11px; font-size:0.82rem; color:#111827; background:#f9fafb; outline:none; width:100%; cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:28px; }
+        .filter-select:focus { border-color:#7c3aed; background-color:#ffffff; box-shadow:0 0 0 3px rgba(124,58,237,0.1); }
+
+        .filter-actions { display:flex; gap:8px; align-items:flex-end; padding-top:19px; }
+        .btn-search { display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; color:#ffffff; background:#7c3aed; border:none; padding:8px 18px; border-radius:8px; cursor:pointer; height:36px; transition:background 0.15s; white-space:nowrap; }
+        .btn-search:hover { background:#6d28d9; }
+        .btn-clear { display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; color:#6b7280; background:#ffffff; border:1px solid #d1d5db; padding:7px 14px; border-radius:8px; text-decoration:none; height:36px; white-space:nowrap; }
+        .btn-clear:hover { background:#f9fafb; color:#374151; }
+
+        /* Sort row */
+        .sort-row { display:flex; gap:8px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid #f3f4f6; flex-wrap:wrap; }
+        .sort-label { font-size:0.72rem; font-weight:600; color:#9ca3af; white-space:nowrap; }
+        .sort-btn { display:inline-flex; align-items:center; gap:4px; font-size:0.72rem; font-weight:600; padding:4px 10px; border-radius:6px; border:1px solid #e5e7eb; background:#f9fafb; color:#374151; text-decoration:none; transition:all 0.1s; }
+        .sort-btn:hover { border-color:#d1d5db; background:#f3f4f6; color:#111827; }
+        .sort-btn.active { background:#f5f3ff; border-color:#ddd6fe; color:#7c3aed; }
+
+        /* Active filter tags */
+        .active-filters { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+        .filter-tag { display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; font-weight:600; background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; padding:3px 10px; border-radius:999px; }
+        .filter-tag-neutral { background:#f9fafb; color:#374151; border-color:#e5e7eb; }
+
+        /* ── Table ── */
+        .table-card { background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; overflow:hidden; }
+        .table-card-header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid #f3f4f6; }
+        .table-card-title { font-size:0.9rem; font-weight:600; color:#111827; }
+        .results-badge { font-size:0.72rem; font-weight:600; color:#7c3aed; background:#f5f3ff; border:1px solid #ddd6fe; padding:3px 10px; border-radius:999px; }
+
+        .data-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+        .data-table thead tr { background:#f9fafb; border-bottom:1px solid #e5e7eb; }
+        .data-table thead th { padding:11px 16px; font-size:0.7rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#6b7280; text-align:left; white-space:nowrap; }
+        .data-table tbody tr { border-bottom:1px solid #f3f4f6; transition:background 0.1s; }
+        .data-table tbody tr:last-child { border-bottom:none; }
+        .data-table tbody tr:hover { background:#faf5ff; }
+        .data-table tbody td { padding:12px 16px; color:#374151; vertical-align:middle; }
+
+        /* User cell */
+        .td-user { display:flex; align-items:center; gap:9px; }
+        .avatar { width:26px; height:26px; border-radius:50%; background:#f5f3ff; border:1px solid #ddd6fe; display:flex; align-items:center; justify-content:center; font-size:0.62rem; font-weight:700; color:#7c3aed; flex-shrink:0; text-transform:uppercase; }
+        .user-text { font-weight:600; color:#111827; }
+
+        /* IP + port */
+        .td-ip { display:flex; align-items:center; gap:6px; }
+        .ip-text { font-family:ui-monospace, monospace; font-size:0.78rem; color:#374151; }
+        .port-pill { font-size:0.68rem; font-weight:700; background:#f3f4f6; color:#6b7280; border:1px solid #e5e7eb; padding:1px 6px; border-radius:5px; }
+
+        /* Protocol badge */
+        .proto-badge { display:inline-block; font-size:0.68rem; font-weight:700; text-transform:uppercase; padding:2px 7px; border-radius:5px; letter-spacing:0.04em; }
+        .proto-tcp    { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+        .proto-udp    { background:#fff7ed; color:#d97706; border:1px solid #fde68a; }
+        .proto-ws     { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+        .proto-wss    { background:#f0fdf4; color:#15803d; border:1px solid #86efac; }
+        .proto-http   { background:#f5f3ff; color:#7c3aed; border:1px solid #ddd6fe; }
+        .proto-https  { background:#fdf4ff; color:#9333ea; border:1px solid #e9d5ff; }
+        .proto-default { background:#f9fafb; color:#6b7280; border:1px solid #e5e7eb; }
+
+        /* Status badge */
+        .status-badge { display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:999px; }
+        .status-active   { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+        .status-inactive { background:#f9fafb; color:#6b7280; border:1px solid #e5e7eb; }
+        .status-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+        .status-dot-active   { background:#16a34a; }
+        .status-dot-inactive { background:#9ca3af; }
+
+        /* NodeId */
+        .node-text { font-family:ui-monospace, monospace; font-size:0.75rem; color:#7c3aed; background:#f5f3ff; border:1px solid #ddd6fe; padding:2px 7px; border-radius:5px; }
+
+        .date-text { color:#6b7280; font-size:0.78rem; white-space:nowrap; }
+        .date-null { color:#d1d5db; font-size:0.75rem; font-style:italic; }
+        .row-num { color:#d1d5db; font-size:0.75rem; font-weight:600; text-align:center; }
+
+        .alert-error { display:flex; align-items:flex-start; gap:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:14px 16px; margin-bottom:1rem; font-size:0.82rem; color:#991b1b; }
+
+        .empty-state { padding:4rem 2rem; text-align:center; }
+        .empty-icon { font-size:2.5rem; color:#e5e7eb; margin-bottom:10px; }
+        .empty-title { font-size:0.9rem; font-weight:600; color:#374151; margin-bottom:4px; }
+        .empty-sub { font-size:0.78rem; color:#9ca3af; }
+    </style>
+</head>
+<body class="p-4">
+<div class="container-fluid">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <a th:href="@{/}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <h2 class="topbar-title">Conexiones</h2>
+            <div class="node-pill" th:if="${serverId != null}">
+                <i class="bi bi-hdd-network"></i>
+                Servidor <span th:text="${serverId}">1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert offline -->
+    <div class="alert-error"
+         th:if="${nodeWrapper != null and nodeWrapper['status'] == null and nodeWrapper['connections'] != null}">
+        <i class="bi bi-exclamation-triangle-fill" style="font-size:1rem;flex-shrink:0;margin-top:1px"></i>
+        Servicio interrumpido. El Nodo está fuera de línea.
+    </div>
+
+    <!-- Filtros -->
+    <div class="filter-card">
+        <div class="filter-title"><i class="bi bi-funnel"></i> Filtros</div>
+        <form th:action="@{/tabla-conexiones}" method="get">
+            <input type="hidden" name="serverId" th:value="${serverId}">
+
+            <div class="filter-grid">
+
+                <!-- Username -->
+                <div class="filter-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" name="username" class="filter-input"
+                           placeholder="Todos" th:value="${username}">
+                </div>
+
+                <!-- NodeId -->
+                <div class="filter-group">
+                    <label for="nodeId">ID de Nodo</label>
+                    <input type="text" id="nodeId" name="nodeId" class="filter-input"
+                           placeholder="Todos" th:value="${nodeId}">
+                </div>
+
+                <!-- Protocol -->
+                <div class="filter-group">
+                    <label for="protocol">Protocolo</label>
+                    <select id="protocol" name="protocol" class="filter-select">
+                        <option value=""      th:selected="${protocol == null or protocol == ''}">Todos</option>
+                        <option value="TCP"   th:selected="${protocol == 'TCP'}">TCP</option>
+                        <option value="UDP"   th:selected="${protocol == 'UDP'}">UDP</option>
+                    </select>
+                </div>
+
+                <!-- isActive -->
+                <div class="filter-group">
+                    <label for="isActive">Estado</label>
+                    <select id="isActive" name="isActive" class="filter-select">
+                        <option value=""     th:selected="${isActive == null}">Todos</option>
+                        <option value="true"  th:selected="${isActive == true}">Activa</option>
+                        <option value="false" th:selected="${isActive == false}">Inactiva</option>
+                    </select>
+                </div>
+
+                <!-- Desde -->
+                <div class="filter-group">
+                    <label for="fromDate">Desde</label>
+                    <input type="date" id="fromDate" name="fromDate" class="filter-input"
+                           th:value="${fromDate}">
+                </div>
+
+                <!-- Hasta -->
+                <div class="filter-group">
+                    <label for="toDate">Hasta</label>
+                    <input type="date" id="toDate" name="toDate" class="filter-input"
+                           th:value="${toDate}">
+                </div>
+
+                <!-- Acciones -->
+                <div class="filter-actions">
+                    <button type="submit" class="btn-search">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <a th:href="@{/tabla-conexiones(serverId=${serverId})}" class="btn-clear">
+                        <i class="bi bi-x-circle"></i> Limpiar
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Ordenamiento (sin sortBy/sortDir en el controlador, se omiten los links de sort) -->
+            <div class="sort-row">
+                <span class="sort-label">Ordenar por:</span>
+
+                <a th:href="@{/tabla-conexiones(serverId=${serverId},username=${username},nodeId=${nodeId},protocol=${protocol},isActive=${isActive},fromDate=${fromDate},toDate=${toDate},sortBy='username',sortDir=${sortBy == 'username' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:classappend="${sortBy == 'username'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-person"></i> Usuario
+                    <i th:if="${sortBy == 'username' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'username' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+
+                <a th:href="@{/tabla-conexiones(serverId=${serverId},username=${username},nodeId=${nodeId},protocol=${protocol},isActive=${isActive},fromDate=${fromDate},toDate=${toDate},sortBy='connectedAt',sortDir=${sortBy == 'connectedAt' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:classappend="${sortBy == 'connectedAt'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-calendar3"></i> Conexión
+                    <i th:if="${sortBy == 'connectedAt' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'connectedAt' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+
+                <a th:href="@{/tabla-conexiones(serverId=${serverId},username=${username},nodeId=${nodeId},protocol=${protocol},isActive=${isActive},fromDate=${fromDate},toDate=${toDate},sortBy='protocol',sortDir=${sortBy == 'protocol' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:classappend="${sortBy == 'protocol'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-diagram-3"></i> Protocolo
+                    <i th:if="${sortBy == 'protocol' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'protocol' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+
+                <a th:href="@{/tabla-conexiones(serverId=${serverId},username=${username},nodeId=${nodeId},protocol=${protocol},isActive=${isActive},fromDate=${fromDate},toDate=${toDate},sortBy='isActive',sortDir=${sortBy == 'isActive' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:classappend="${sortBy == 'isActive'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-circle-half"></i> Estado
+                    <i th:if="${sortBy == 'isActive' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'isActive' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+
+                <a th:href="@{/tabla-conexiones(serverId=${serverId},username=${username},nodeId=${nodeId},protocol=${protocol},isActive=${isActive},fromDate=${fromDate},toDate=${toDate},sortBy='nodeId',sortDir=${sortBy == 'nodeId' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:classappend="${sortBy == 'nodeId'} ? ' active'"
+                   class="sort-btn">
+                    <i class="bi bi-hdd-network"></i> Nodo
+                    <i th:if="${sortBy == 'nodeId' and sortDir == 'asc'}"  class="bi bi-arrow-up"></i>
+                    <i th:if="${sortBy == 'nodeId' and sortDir == 'desc'}" class="bi bi-arrow-down"></i>
+                </a>
+            </div>
+
+            <!-- Tags filtros activos -->
+            <div class="active-filters"
+                 th:if="${(username != null and !#strings.isEmpty(username))
+                       or (nodeId   != null and !#strings.isEmpty(nodeId))
+                       or (protocol != null and !#strings.isEmpty(protocol))
+                       or  isActive != null
+                       or (fromDate != null and !#strings.isEmpty(fromDate))
+                       or (toDate   != null and !#strings.isEmpty(toDate))}">
+                <span class="filter-tag filter-tag-neutral">Filtros activos:</span>
+                <span class="filter-tag" th:if="${username != null and !#strings.isEmpty(username)}">
+                    <i class="bi bi-person"></i> <span th:text="${username}"></span>
+                </span>
+                <span class="filter-tag" th:if="${nodeId != null and !#strings.isEmpty(nodeId)}">
+                    <i class="bi bi-hdd-network"></i> <span th:text="${nodeId}"></span>
+                </span>
+                <span class="filter-tag" th:if="${protocol != null and !#strings.isEmpty(protocol)}">
+                    <i class="bi bi-diagram-3"></i> <span th:text="${protocol}"></span>
+                </span>
+                <span class="filter-tag" th:if="${isActive != null}">
+                    <i class="bi bi-circle-half"></i>
+                    <span th:text="${isActive ? 'Activa' : 'Inactiva'}"></span>
+                </span>
+                <span class="filter-tag" th:if="${fromDate != null and !#strings.isEmpty(fromDate)}">
+                    <i class="bi bi-calendar-event"></i> Desde: <span th:text="${fromDate}"></span>
+                </span>
+                <span class="filter-tag" th:if="${toDate != null and !#strings.isEmpty(toDate)}">
+                    <i class="bi bi-calendar-event"></i> Hasta: <span th:text="${toDate}"></span>
+                </span>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <span class="table-card-title">Resultados</span>
+            <span class="results-badge"
+                  th:if="${connections != null and !#lists.isEmpty(connections) and connections[0]['status'] != 'OFFLINE'}">
+                <i class="bi bi-plug"></i>
+                <span th:text="${#lists.size(connections)} + ' conexión(es)'">0 conexión(es)</span>
+            </span>
+        </div>
+
+        <!-- Con datos -->
+        <table class="data-table"
+               th:if="${connections != null and !#lists.isEmpty(connections) and connections[0]['status'] != 'OFFLINE'}">
+            <thead>
+            <tr>
+                <th style="width:44px">#</th>
+                <th>Usuario</th>
+                <th>IP / Puerto</th>
+                <th>ID de Nodo</th>
+                <th>Protocolo</th>
+                <th>Estado</th>
+                <th>Conectado</th>
+                <th>Desconectado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="conn, stat : ${connections}">
+
+                <!-- # -->
+                <td class="row-num" th:text="${stat.count}">1</td>
+
+                <!-- Usuario -->
+                <td>
+                    <div class="td-user">
+                        <div class="avatar"
+                             th:text="${conn['username'] != null and #strings.length(conn['username']) >= 2}
+                                           ? ${#strings.substring(conn['username'], 0, 2)} : '?'">US</div>
+                        <span class="user-text" th:text="${conn['username']}">usuario</span>
+                    </div>
+                </td>
+
+                <!-- IP + Puerto -->
+                <td>
+                    <div class="td-ip">
+                        <span class="ip-text" th:text="${conn['ipAddress']}">0.0.0.0</span>
+                        <span class="port-pill" th:text="':' + ${conn['port']}">:0</span>
+                    </div>
+                </td>
+
+                <!-- NodeId -->
+                <td>
+                    <span class="node-text" th:text="${conn['nodeId']}">node-id</span>
+                </td>
+
+                <!-- Protocolo badge -->
+                <td>
+                        <span th:with="p=${conn['protocol'] != null ? #strings.toUpperCase(conn['protocol']) : ''}"
+                              th:classappend="${p == 'TCP'} ? 'proto-tcp' :
+                            (${p == 'UDP'} ? 'proto-udp' : 'proto-default')"
+                              class="proto-badge"
+                              th:text="${conn['protocol'] != null ? #strings.toUpperCase(conn['protocol']) : '—'}">
+                            TCP
+                        </span>
+                </td>
+
+                <!-- Estado -->
+                <td>
+                        <span th:classappend="${conn['isActive'] == true} ? 'status-active' : 'status-inactive'"
+                              class="status-badge">
+                            <span th:classappend="${conn['isActive'] == true} ? 'status-dot-active' : 'status-dot-inactive'"
+                                  class="status-dot"></span>
+                            <span th:text="${conn['isActive'] == true} ? 'Activa' : 'Inactiva'">Activa</span>
+                        </span>
+                </td>
+
+                <!-- Conectado -->
+                <td class="date-text" th:text="${conn['connectedAt']}">2026-01-01</td>
+
+                <!-- Desconectado -->
+                <td>
+                        <span th:if="${conn['disconnectedAt'] != null and !#strings.isEmpty(conn['disconnectedAt'])}"
+                              class="date-text"
+                              th:text="${conn['disconnectedAt']}">2026-01-01</span>
+                    <span th:if="${conn['disconnectedAt'] == null or #strings.isEmpty(conn['disconnectedAt'])}"
+                          class="date-null">—</span>
+                </td>
+
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Sin resultados -->
+        <div class="empty-state"
+             th:if="${connections == null or #lists.isEmpty(connections)}">
+            <div class="empty-icon"><i class="bi bi-plug"></i></div>
+            <div class="empty-title">Sin resultados</div>
+            <div class="empty-sub">No se encontraron conexiones con los filtros aplicados.</div>
+        </div>
+
+    </div>
+</div>
+
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -2,8 +2,10 @@ package com.observer.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriBuilder;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
@@ -22,16 +24,18 @@ public class GatewayService {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     private final WebClient webClient;
+    private final String gatewayBaseUrl;
 
-    public GatewayService(WebClient webClient) {
-        this.webClient = webClient;
+    // Inyectamos la URL del gateway desde el application.yml
+    public GatewayService(WebClient.Builder webClientBuilder, @Value("${gateway.base-url}") String gatewayBaseUrl) {
+        this.gatewayBaseUrl = gatewayBaseUrl;
+        // Construimos el WebClient con la URL base preconfigurada
+        this.webClient = webClientBuilder.baseUrl(gatewayBaseUrl).build();
     }
 
-    /**
-     * GET /server/{serverId}/api/info — Node info (host, port, nodeId, etc.)
-     */
-    public Map<String, Object> getNodeInfo(int serverId) {
-        return safeGet("/server/" + serverId + "/api/info", Map.class, Collections.emptyMap());
+    public Map<String, Object> getNodeInfo(int serverId, Map<String, String> queryParams) {
+        String path = "/server/" + serverId + "/api/info";
+        return safeGet(path, queryParams, Map.class, Collections.emptyMap());
     }
 
     /**
@@ -55,26 +59,39 @@ public class GatewayService {
         return safeGet("/server/" + serverId + "/api/messages", List.class, Collections.emptyList());
     }
 
-    /**
-     * GET /server/{serverId}/api/documents/listar — Documents
-     */
-    public List<?> getDocuments(int serverId) {
-        return safeGet("/server/" + serverId + "/api/documents/listar", List.class, Collections.emptyList());
+    public List<Map<String, Object>> getDocuments(int serverId, Map<String, String> queryParams) {
+        String path = "/server/" + serverId + "/api/documents";
+        return safeGet(path, queryParams, List.class, Collections.emptyList());
+    }
+
+    public List<Map<String, Object>> getComments(int serverId, Map<String, String> queryParams) {
+        String path = "/server/" + serverId + "/api/comments";
+        return safeGet(path, queryParams, List.class, Collections.emptyList());
     }
 
     @SuppressWarnings("unchecked")
-    private <T> T safeGet(String uri, Class<T> type, T fallback) {
+    private <T> T safeGet(String path, Map<String, String> queryParams, Class<T> type, T fallback) {
         try {
+            // Si el mapa es nulo, usamos uno vacío para evitar NullPointerException
+            Map<String, String> params = queryParams != null ? queryParams : Collections.emptyMap();
+
             T result = (T) webClient.get()
-                    .uri(uri)
+                    .uri(uriBuilder -> {
+                        // Construye el path base
+                        UriBuilder builder = uriBuilder.path(path);
+                        // Añade dinámicamente cada parámetro de la lista/mapa
+                        params.forEach(builder::queryParam);
+                        return builder.build();
+                    })
                     .retrieve()
                     .bodyToMono(type)
                     .timeout(TIMEOUT)
                     .onErrorReturn(fallback)
                     .block();
+
             return result != null ? result : fallback;
         } catch (Exception e) {
-            log.warn("Failed to fetch {}: {}", uri, e.getMessage());
+            log.warn("Failed to fetch from gateway path {}: {}", path, e.getMessage());
             return fallback;
         }
     }
