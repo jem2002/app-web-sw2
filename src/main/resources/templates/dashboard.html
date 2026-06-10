@@ -1,44 +1,315 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>P2P Network Observer</title>
-    <link rel="stylesheet" href="/css/dashboard.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Panel de Servidores</title>
+
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .topbar-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #111827;
+            margin: 0;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #d1fae5;
+            color: #065f46;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid #a7f3d0;
+        }
+        .btn-refresh {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: #6b7280;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn-refresh:hover { background: #f9fafb; color: #374151; }
+
+        .server-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .server-card:hover {
+            border-color: #c7d2fe;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #eff6ff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .card-head-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        .badge-online {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.7rem; font-weight: 600; color: #065f46;
+            background: #d1fae5; padding: 3px 9px; border-radius: 999px;
+            border: 1px solid #a7f3d0;
+        }
+        .badge-offline {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.7rem; font-weight: 600; color: #6b7280;
+            background: #f3f4f6; padding: 3px 9px; border-radius: 999px;
+            border: 1px solid #d1d5db;
+        }
+        .badge-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: currentColor; flex-shrink: 0;
+        }
+
+        .card-body-custom {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .server-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .server-name { font-size: 0.9rem; font-weight: 600; color: #111827; }
+        .node-id-badge {
+            font-size: 0.7rem; color: #9ca3af;
+            background: #f9fafb; border: 1px solid #e5e7eb;
+            padding: 2px 7px; border-radius: 6px;
+        }
+
+        .section-label {
+            font-size: 0.65rem; font-weight: 700;
+            letter-spacing: 0.07em; text-transform: uppercase;
+            color: #9ca3af; margin-bottom: 7px;
+        }
+
+        .info-rows { display: flex; flex-direction: column; gap: 5px; }
+        .info-row {
+            display: flex; justify-content: space-between;
+            align-items: center; font-size: 0.78rem;
+        }
+        .info-key { color: #6b7280; }
+        .info-val { font-weight: 600; color: #111827; }
+
+        .divider { border: none; border-top: 1px solid #f3f4f6; margin: 0; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+        }
+        .stat-box {
+            background: #f9fafb; border: 1px solid #f3f4f6;
+            border-radius: 10px; padding: 9px 10px; text-align: center;
+        }
+        .stat-num { font-size: 1rem; font-weight: 700; color: #1e3a8a; line-height: 1; }
+        .stat-lbl { font-size: 0.65rem; color: #9ca3af; margin-top: 3px; font-weight: 500; }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: auto;
+        }
+        /* Botón que ocupa todo el ancho (fila completa) */
+        .btn-full { grid-column: 1 / -1; }
+
+        .btn-action {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 5px; font-size: 0.72rem; font-weight: 600;
+            padding: 8px 6px; border-radius: 8px; border: none;
+            cursor: pointer; text-decoration: none;
+            transition: opacity 0.15s, transform 0.1s;
+            white-space: nowrap;
+        }
+        .btn-action:hover { opacity: 0.88; transform: translateY(-1px); }
+        .btn-action:active { transform: scale(0.97); }
+
+        .btn-usuarios    { background: #1e3a8a; color: #ffffff; }
+        .btn-mensajes    { background: #0f766e; color: #ffffff; }
+        .btn-documentos  { background: #7c3aed; color: #ffffff; }
+        .btn-comentarios { background: #b45309; color: #ffffff; }
+        .btn-conexiones  { background: #be123c; color: #ffffff; }
+
+        .offline-body {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 2.5rem 1.5rem; text-align: center; gap: 6px;
+        }
+        .offline-icon { font-size: 2.5rem; color: #d1d5db; margin-bottom: 4px; }
+        .offline-title { font-size: 0.9rem; font-weight: 600; color: #374151; }
+        .offline-msg { font-size: 0.75rem; color: #9ca3af; }
+    </style>
 </head>
-<body>
+<body class="p-4">
 
-<header class="header">
-    <div class="header-content">
-        <div class="logo">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="2" y1="12" x2="22" y2="12"/>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
-            <h1>P2P Network Observer</h1>
+<div class="container-fluid">
+
+    <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+            <h2 class="topbar-title">Panel de Servidores</h2>
+            <div class="status-pill">
+                <span class="badge-dot"></span> Estado Global: OK
+            </div>
         </div>
-        <div class="header-actions">
-            <span class="status-badge" id="globalStatus">Connecting...</span>
-            <button class="btn-refresh" onclick="refreshAll()" title="Refresh all servers">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="23 4 23 10 17 10"/>
-                    <polyline points="1 20 1 14 7 14"/>
-                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                </svg>
-                Refresh
-            </button>
+        <a th:href="@{/}" class="btn-refresh">
+            <i class="bi bi-arrow-clockwise"></i> Refrescar
+        </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+
+        <div class="col" th:each="nodo, stat : ${nodos}">
+            <div class="server-card">
+
+                <div class="card-head">
+                    <span class="card-head-title" th:text="'Node ' + ${stat.count}">Node 1</span>
+                    <span th:if="${nodo.status == 'ONLINE'}" class="badge-online">
+                        <span class="badge-dot"></span> En Línea
+                    </span>
+                    <span th:if="${nodo.status == 'OFFLINE'}" class="badge-offline">
+                        <span class="badge-dot"></span> Caído
+                    </span>
+                </div>
+
+                <div class="card-body-custom" th:if="${nodo.status == 'ONLINE'}">
+
+                    <div class="server-name-row">
+                        <span class="server-name" th:text="'Servidor ' + ${stat.count}">Servidor 1</span>
+                        <span class="node-id-badge" th:text="${nodo.info.nodeId}">node-01</span>
+                    </div>
+
+                    <div>
+                        <div class="section-label">Red</div>
+                        <div class="info-rows">
+                            <div class="info-row">
+                                <span class="info-key">Host</span>
+                                <span class="info-val" th:text="${nodo.info.host}">localhost</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">Puerto</span>
+                                <span class="info-val" th:text="${nodo.info.port}">8001</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">Puerto clúster</span>
+                                <span class="info-val" th:text="${nodo.info.clusterPort}">9001</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-key">Conexiones máx.</span>
+                                <span class="info-val" th:text="${nodo.info.maxConnections}">100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <div>
+                        <div class="section-label">Actividad</div>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-num" th:text="${nodo.info.totalRegisteredUsers}">120</div>
+                                <div class="stat-lbl">Usuarios</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num" th:text="${nodo.info.totalMessages}">1540</div>
+                                <div class="stat-lbl">Mensajes</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num" th:text="${nodo.info.totalDocuments}">78</div>
+                                <div class="stat-lbl">Documentos</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num" th:text="${nodo.info.totalComments}">25</div>
+                                <div class="stat-lbl">Comentarios</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <div>
+                        <div class="section-label">Consultar</div>
+                        <div class="action-buttons">
+                            <a th:href="@{/tabla-usuarios(serverId=${stat.index + 1})}"
+                               class="btn-action btn-usuarios">
+                                <i class="bi bi-people-fill"></i> Usuarios
+                            </a>
+                            <a th:href="@{/nodos/{id}/mensajes(id=${nodo.info.nodeId})}"
+                               class="btn-action btn-mensajes">
+                                <i class="bi bi-chat-dots-fill"></i> Mensajes
+                            </a>
+                            <a th:href="@{/nodos/{id}/documentos(id=${nodo.info.nodeId})}"
+                               class="btn-action btn-documentos">
+                                <i class="bi bi-file-earmark-text-fill"></i> Documentos
+                            </a>
+                            <a th:href="@{/tabla-comentarios(serverId=${stat.index + 1})}"
+                               class="btn-action btn-comentarios">
+                                <i class="bi bi-chat-square-text-fill"></i> Comentarios
+                            </a>
+                            <a th:href="@{/nodos/{id}/conexiones(id=${nodo.info.nodeId})}"
+                               class="btn-action btn-conexiones btn-full">
+                                <i class="bi bi-diagram-3-fill"></i> Conexiones
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="offline-body" th:if="${nodo.status == 'OFFLINE'}">
+                    <i class="bi bi-slash-circle offline-icon"></i>
+                    <span class="offline-title">Servidor caído</span>
+                    <span class="offline-msg" th:text="${nodo.info.error}">Server is offline or unreachable</span>
+                </div>
+
+            </div>
         </div>
-    </div>
-</header>
 
-<main class="dashboard">
-    <div class="server-grid" id="serverGrid">
-        <!-- Server cards rendered by JS -->
     </div>
-</main>
+</div>
 
-<script src="/js/dashboard.js"></script>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

@@ -1,22 +1,15 @@
 server:
-  port: 9090
+  port: 8090
 
 spring:
-  application:
-    name: app-web
+  thymeleaf:
+    cache: false
+  web:
+    resources:
+      cache:
+        period: 0
 
 # API Gateway base URL
 gateway:
-  base-url: http://localhost:8080
+  base-url: http://localhost:9050
 
-# 4 fixed P2P servers routed through the gateway
-servers:
-  nodes:
-    - id: 1
-      name: "Servidor 1"
-    - id: 2
-      name: "Servidor 2"
-    - id: 3
-      name: "Servidor 3"
-    - id: 4
-      name: "Servidor 4"
