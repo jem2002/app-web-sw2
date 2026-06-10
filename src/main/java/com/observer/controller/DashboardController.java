@@ -69,7 +69,7 @@ public class DashboardController {
         List<Map<String, Object>> usersInfo = gatewayService.getUsers(serverId, queryParams);
         Map<String, Object> nodeWrapper = new HashMap<>();
 
-        if (usersInfo == null || usersInfo.isEmpty()) {
+        if (usersInfo == null) {
             Map<String, Object> errorMap = new HashMap<>();
             errorMap.put("status", "OFFLINE");
             errorMap.put("error", "Servicio interrumpido. El Nodo está fuera de línea.");
@@ -114,7 +114,7 @@ public class DashboardController {
         List<Map<String, Object>> commmentsInfo = gatewayService.getComments(serverId, queryParams);
         Map<String, Object> nodeWrapper = new HashMap<>();
 
-        if (commmentsInfo == null || commmentsInfo.isEmpty()) {
+        if (commmentsInfo == null) {
             Map<String, Object> errorMap = new HashMap<>();
             errorMap.put("status", "OFFLINE");
             errorMap.put("error", "Servicio interrumpido. El Nodo está fuera de línea.");
@@ -166,7 +166,7 @@ public class DashboardController {
 
         // 3. Evaluar el estado del servicio del Nodo (ONLINE/OFFLINE)
         Map<String, Object> nodeWrapper = new HashMap<>();
-        if (documentsInfo == null || documentsInfo.isEmpty()) {
+        if (documentsInfo == null) {
             Map<String, Object> errorMap = new HashMap<>();
             errorMap.put("status", "OFFLINE");
             errorMap.put("error", "Servicio interrumpido. El Nodo está fuera de línea.");
@@ -223,7 +223,7 @@ public class DashboardController {
 
         // 3. Evaluar el estado del servicio del Nodo (ONLINE/OFFLINE)
         Map<String, Object> nodeWrapper = new HashMap<>();
-        if (messagesInfo == null || messagesInfo.isEmpty()) {
+        if (messagesInfo == null) {
             Map<String, Object> errorMap = new HashMap<>();
             errorMap.put("status", "OFFLINE");
             errorMap.put("error", "Servicio interrumpido. El Nodo está fuera de línea.");
@@ -278,7 +278,7 @@ public class DashboardController {
 
         // 3. Evaluar el estado del servicio del Nodo (ONLINE/OFFLINE)
         Map<String, Object> nodeWrapper = new HashMap<>();
-        if (connectionsInfo == null || connectionsInfo.isEmpty()) {
+        if (connectionsInfo == null) {
             Map<String, Object> errorMap = new HashMap<>();
             errorMap.put("status", "OFFLINE");
             errorMap.put("error", "Servicio interrumpido. El Nodo está fuera de línea.");

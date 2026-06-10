@@ -289,7 +289,7 @@
                                class="btn-action btn-comentarios">
                                 <i class="bi bi-chat-square-text-fill"></i> Comentarios
                             </a>
-                            <a th:href="@{/nodos/{id}/conexiones(id=${nodo.info.nodeId})}"
+                            <a th:href="@{/tabla-conexiones(serverId=${stat.index + 1})}"
                                class="btn-action btn-conexiones btn-full">
                                 <i class="bi bi-diagram-3-fill"></i> Conexiones
                             </a>
